@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Razorpay Payment</title>
+</head>
+<body>
+    <h2>Pay Using Razorpay</h2>
+
+    <button id="payBtn">Pay Now</button>
+
+    <!-- Razorpay Checkout Script -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <script>
+        document.getElementById("payBtn").addEventListener("click", async function () {
+
+            // 1️⃣ BACKEND SE ORDER CREATE KARO
+            const order = await fetch("/create-order", {
+                method: "POST",
+            });
+
+            const orderData = await order.json();
+
+            // 2️⃣ RAZORPAY CHECKOUT OPTIONS
+            var options = {
+                "key": "<%= process.env.RAZORPAY_KEY_ID %>", 
+                "amount": orderData.amount,
+                "currency": "INR",
+                "name": "Test Payment",
+                "description": "Test Transaction",
+                "order_id": orderData.id,
+
+                // 3️⃣ PAYMENT SUCCESSFUL → DIRECT REDIRECT WITH QUERY PARAMS
+                "handler": function (response) {
+                    window.location.href =
+                        `/success?razorpay_payment_id=${response.razorpay_payment_id}` +
+                        `&razorpay_order_id=${response.razorpay_order_id}` +
+                        `&razorpay_signature=${response.razorpay_signature}`;
+                }
+            };
+
+            // 4️⃣ OPEN RAZORPAY UI
+            var rzp1 = new Razorpay(options);
+            rzp1.open();
+        });
+    </script>
+
+</body>
+</html>

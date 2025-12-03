@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Razorpay Payment (POST Version)</title>
+</head>
+<body>
+
+<h2>Pay Using Razorpay (POST Workflow)</h2>
+
+<button id="payBtn">Pay Now</button>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+document.getElementById("payBtn").addEventListener("click", async function () {
+
+    const order = await fetch("/create-order", {
+        method: "POST",
+    });
+
+    const orderData = await order.json();
+
+    var options = {
+        "key": "<%= process.env.RAZORPAY_KEY_ID %>",
+        "amount": orderData.amount,
+        "currency": "INR",
+        "order_id": orderData.id,
+
+        "handler": async function (response) {
+            // Backend me POST request
+            const result = await fetch("/post-success", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(response)
+            });
+
+            // Backend HTML dega → replace current page
+            const html = await result.text();
+            document.open();
+            document.write(html);
+            document.close();
+        }
+    };
+
+    var rzp1 = new Razorpay(options);
+    rzp1.open();
+});
+</script>
+
+</body>
+</html>
